@@ -69,6 +69,12 @@
   }
   document.addEventListener('click', alClic, true);
   document.addEventListener('auxclick', alClic, true); // abrir en pestaña nueva
+  // Segunda pasada, DESPUÉS de los manejadores de cada botón. En Suzuki varias
+  // páginas reescribían el href dentro de su propio onclick y borraban la firma
+  // que la fase de captura acababa de poner (29-oct-2026). El navegador abre el
+  // enlace cuando terminan todos los listeners, así que este último pase manda.
+  document.addEventListener('click', alClic, false);
+  document.addEventListener('auxclick', alClic, false);
 
   // Pases sobre el DOM para que el href ya este firmado si alguien copia el
   // enlace con clic derecho, y para el catalogo que se pinta despues de cargar.

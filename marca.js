@@ -8,6 +8,9 @@
      <script defer src="nucleo/track.js"></script>
      <script defer src="nucleo/meta-pixel.js"></script>   (después de track)
      <script defer src="nucleo/wa-firma.js"></script>
+     <script defer src="nucleo/qr-lib.js"></script>
+     <script defer src="nucleo/wa-qr.js"></script>
+     <script defer src="nucleo/wa-conversion.js"></script>
      <script defer src="nucleo/estado-asesor.js"></script>
      <script defer src="nucleo/catalogo-vivo.js"></script> */
 window.MARCA = {

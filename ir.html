@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Abriendo WhatsApp… | Asesor Citroën Medellín</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0b0b0c; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+    padding: 24px; text-align: center;
+  }
+  .caja { max-width: 340px; }
+  .punto {
+    width: 46px; height: 46px; margin: 0 auto 20px;
+    border: 3px solid rgba(255,255,255,.15); border-top-color: #59c96f;
+    border-radius: 50%; animation: giro .8s linear infinite;
+  }
+  @keyframes giro { to { transform: rotate(360deg); } }
+  h1 { font-size: 19px; margin: 0 0 8px; font-weight: 600; }
+  p { font-size: 14px; line-height: 1.55; color: #aab3bd; margin: 0 0 18px; }
+  a.manual {
+    display: inline-block; background: #25d366; color: #06240f;
+    text-decoration: none; font-weight: 700; font-size: 15px;
+    padding: 13px 22px; border-radius: 12px;
+  }
+</style>
+<script src="marca.js"></script>
+<script src="nucleo/track.js" defer></script>
+</head>
+<body>
+  <div class="caja">
+    <div class="punto"></div>
+    <h1>Abriendo WhatsApp…</h1>
+    <p>Si no abre solo en un par de segundos, tócale aquí:</p>
+    <a class="manual" id="manual" href="https://wa.me/">Escribirle a Juan Camilo</a>
+  </div>
+<script>
+(function () {
+  var NUMERO = "";   // fijo: nunca viene por parámetro
+  var DOMINIO = "asesorcitroenmedellin.com";
+  var ESPERA_MAX = 900;                 // ms; si el registro tarda, se va igual
+
+  var p = new URLSearchParams(location.search);
+  var texto = p.get('t') || "Hola Juan Camilo, quiero información de un Citroën en Medellín.";
+  var qid   = p.get('q') || null;
+  var ctx   = p.get('c') || 'qr';
+
+  /* La firma del QR es DISTINTA a la del resto del sitio, a propósito: el
+     escaneo ya queda registrado, pero no dice si la persona llegó a apretar
+     ENVIAR. Con una firma propia el chat que sí llega se reconoce en WhatsApp
+     y se cierra el círculo (mostrado -> escaneado -> escribió). */
+  var FIRMA_QR = '\n— Escaneé el código QR en ' + DOMINIO;
+  texto = texto
+    .replace('\n— Vi la página ' + DOMINIO, FIRMA_QR)   // firma normal de wa-firma.js
+    .replace('\n— ' + DOMINIO, FIRMA_QR);               // firma corta
+  if (texto.indexOf('QR') === -1) texto += FIRMA_QR;    // por si venía sin firma
+
+  var destino = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(texto);
+  document.getElementById('manual').setAttribute('href', destino);
+
+  var yaFue = false;
+  function irme() {
+    if (yaFue) return;
+    yaFue = true;
+    location.replace(destino);
+  }
+
+  // send() usa sendBeacon: el evento sobrevive la salida de la página. El
+  // temporizador es solo el techo de espera — primero la persona, no la métrica.
+  function registrarYSalir() {
+    try {
+      if (window.ASM_TRACK && typeof window.ASM_TRACK.send === 'function') {
+        window.ASM_TRACK.send('whatsapp_qr_escaneado', ctx, { qid: qid });
+      }
+    } catch (_) {}
+    irme();
+  }
+
+  if (document.readyState === 'complete' || window.ASM_TRACK) {
+    setTimeout(registrarYSalir, 60);
+  } else {
+    window.addEventListener('load', function () { setTimeout(registrarYSalir, 60); });
+  }
+  setTimeout(irme, ESPERA_MAX);
+})();
+</script>
+</body>
+</html>

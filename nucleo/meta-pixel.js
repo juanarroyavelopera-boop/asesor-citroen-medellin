@@ -35,20 +35,38 @@
 
   fbq('init', PIXEL_ID);
 
-  function track(metodo, eventName, customData) {
+  function track(metodo, eventName, customData, eventId) {
     try {
-      var id = (window.MEDICION || {}).lastEventId;
+      var id = eventId || (window.MEDICION || {}).lastEventId;
       fbq(metodo, eventName, customData || {}, id ? { eventID: id } : undefined);
     } catch (_) {}
   }
   // 'track' = eventos estándar de Meta (PageView, Lead…) — son los que las
   // campañas pueden usar para optimizar. 'trackCustom' = eventos inventados
   // por nosotros, solo sirven para mirar y para armar públicos.
-  var estandar = function (n, d) { track('track', n, d); };
-  var propio = function (n, d) { track('trackCustom', n, d); };
+  var estandar = function (n, d, id) { track('track', n, d, id); };
+  var propio = function (n, d, id) { track('trackCustom', n, d, id); };
 
   // PageView: track.js ya mandó su page_view al cargar ⇒ lastEventId es el suyo.
   estandar('PageView');
+
+  // ViewContent en las fichas de carro: sin esto Meta no sabe qué modelo miró
+  // cada persona y no se pueden armar públicos por modelo. La ficha se reconoce
+  // por la ruta que trae marca.js. Id propio (vc-…) para no chocar con el del
+  // PageView.
+  var ruta = location.pathname.replace(/\.html$/, '');
+  var modelo = (M.modelos || []).filter(function (m) {
+    return m.pagina && m.pagina.replace(/\.html$/, '') === ruta;
+  })[0];
+  if (modelo) {
+    var pv = (window.MEDICION || {}).lastEventId;
+    estandar('ViewContent', {
+      content_type: 'vehicle',
+      content_name: (M.marca ? M.marca + ' ' : '') + modelo.nombre,
+      content_category: 'carro',
+      content_ids: [modelo.linea]
+    }, pv ? 'vc-' + pv : undefined);
+  }
 
   function datos(ctx, tipo) {
     var d = { content_name: ctx || 'general', content_category: tipo, currency: 'COP' };
@@ -57,21 +75,55 @@
     return d;
   }
 
+  /* QUÉ ES UN LEAD (y por qué no es "tocar el botón")
+     Lead = WhatsApp de verdad se abre (o se toca "Llamar" en el celular):
+       - móvil: el toque abre la app ⇒ Lead.
+       - computador: el toque solo abre el modal QR ⇒ NO es Lead (va como
+         WhatsAppClick). Es Lead si toca "Prefiero WhatsApp Web" o si escanea
+         el QR (eso lo cuenta el CRM por CAPI desde ir.html).
+     El id del Lead lo pone track.js en MEDICION.leadEventId: es el MISMO
+     evento que el CRM manda por CAPI como Lead, así Meta cuenta uno solo.
+     OJO: el CRM tiene que tener la sigla de la marca en
+     SITIOS_LEAD_POR_APERTURA (crm-plataforma/lib/meta-capi.ts), o el servidor
+     cuenta el toque como Lead y el pixel la apertura: dos Leads por persona. */
+  var esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function lead(d, esBotonWa) {
+    var T = window.MEDICION || {};
+    var id = T.leadEventId;
+    // Si track.js no está midiendo, no hay id del CRM para deduplicar: el pixel
+    // decide solo con la misma regla y manda el Lead sin id.
+    if (!T.send) {
+      if (esBotonWa && !esMovil && window.ASM_QR_ACTIVO) return false;
+      id = null;
+    } else if (!id) return false;
+    estandar('Lead', d, id || undefined);
+    return true;
+  }
+
+  var WA_EXTRA = '[data-wa], .wa-extra, a[href*="wa.me/"], a[href*="api.whatsapp.com"]'; // mismo que track.js
+
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
 
-    var wa = t.closest('.wpp-cta, [data-wa]'); // mismo criterio que track.js
-    if (wa) { estandar('Lead', datos(wa.getAttribute('data-ctx'), 'whatsapp')); return; }
+    // "Prefiero abrir WhatsApp Web" del modal QR: apertura real en computador.
+    var alt = t.closest('#waqr-alt');
+    if (alt) { lead(datos('waqr_web_fallback', 'whatsapp')); return; }
+
+    var wa = t.closest('.wpp-cta') || t.closest(WA_EXTRA);
+    if (wa) {
+      var T0 = window.MEDICION || {};
+      var ctx0 = wa.getAttribute('data-ctx') || (T0.ctxExtra ? T0.ctxExtra(wa) : 'enlace_whatsapp');
+      var d = datos(ctx0, 'whatsapp');
+      // Sin apertura (modal QR en computador): evento propio con el id del clic,
+      // el mismo que el servidor manda como WhatsAppClick.
+      if (!lead(d, true)) propio('WhatsAppClick', d);
+      return;
+    }
 
     var call = t.closest('.call-cta');
-    if (call) { estandar('Lead', datos(call.getAttribute('data-ctx'), 'llamada')); return; }
-
-    // "Prefiero abrir WhatsApp Web" del modal QR: apertura real en computador.
-    // Va como evento propio para no inflar Lead — el clic al botón ya contó arriba.
-    var alt = t.closest('#waqr-alt');
-    // mismo nombre que usa el servidor para whatsapp_open_attempt ⇒ deduplica
-    if (alt) propio('WhatsAppOpen', { content_name: 'waqr_web_fallback' });
+    if (call) { if (esMovil) lead(datos(call.getAttribute('data-ctx'), 'llamada')); return; }
   }, true);
 
   document.addEventListener('submit', function (e) {

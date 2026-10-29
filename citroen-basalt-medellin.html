@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Citroën Basalt en Medellín desde $66.990.000 | Asesor directo</title>
-<meta name="description" content="La SUV coupé de Citroën: 20 centímetros de despeje para las lomas y los huecos de Medellín. Precio, versiones y ficha técnica. Cotiza por WhatsApp con un asesor real.">
+<title>Citroën Basalt en Medellín desde $66.990.000 | Asesor</title>
+<meta name="description" content="La SUV coupé de Citroën: 20 centímetros de despeje para las lomas y los huecos de Medellín. Precio, versiones y ficha técnica. Cotiza por WhatsApp.">
 <link rel="canonical" href="https://asesorcitroenmedellin.com/citroen-basalt-medellin.html">
 
-<meta property="og:title" content="Citroën Basalt en Medellín desde $66.990.000 | Asesor directo">
-<meta property="og:description" content="La SUV coupé de Citroën: 20 centímetros de despeje para las lomas y los huecos de Medellín. Precio, versiones y ficha técnica. Cotiza por WhatsApp con un asesor real.">
+<meta property="og:title" content="Citroën Basalt en Medellín desde $66.990.000 | Asesor">
+<meta property="og:description" content="La SUV coupé de Citroën: 20 centímetros de despeje para las lomas y los huecos de Medellín. Precio, versiones y ficha técnica. Cotiza por WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asesorcitroenmedellin.com/citroen-basalt-medellin.html">
 <meta property="og:site_name" content="Asesor Citroën Medellín">
 <meta property="og:locale" content="es_CO">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -276,6 +277,10 @@ header{position:sticky;top:0;z-index:50;background:var(--vidrio);
 .ver-row .nom{font-weight:700}
 .ver-row .det{font-size:13px;color:var(--suave)}
 .ver-row .pr{font-family:'Bebas Neue',sans-serif;font-size:26px;white-space:nowrap}
+a.ver-row{text-decoration:none;color:inherit;transition:border-color .12s ease,background .12s ease}
+a.ver-row:hover{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 6%,transparent)}
+.ver-row .cotiza{display:block;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;
+  color:var(--wa);text-align:right;letter-spacing:0;margin-top:2px}
 
 /* ── franja, faq, boletín, pie ── */
 .franja{background:var(--fondo)}
@@ -316,11 +321,22 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
 .pie-links a:hover{text-decoration:underline}
 
 /* ── botón flotante en celular ── */
+/* Una burbuja redonda en la esquina, no una barra de lado a lado. La barra
+   tapaba media primera pantalla: en la portada se comía el precio "Híbrido
+   desde" justo debajo del precio grande. Es lo mismo que pasó en Suzuki
+   (burbuja.css, 29-oct-2026), donde la píldora tapaba botones en 23 páginas.
+   El rótulo sigue en el HTML para lectores de pantalla; solo se esconde. */
 .flotante{display:none}
 @media (max-width:1040px){
-  .flotante{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
-    z-index:60;justify-content:center;box-shadow:0 8px 26px rgba(20,24,31,.26)}
-  body{padding-bottom:78px}
+  .flotante{display:grid;place-items:center;position:fixed;right:14px;left:auto;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));width:60px;height:60px;padding:0;
+    border-radius:50%;z-index:60;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .flotante .ico-wa{width:30px;height:30px}
+  .flotante .rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .flotante:hover{transform:none}
+  .flotante.oculta{opacity:0;pointer-events:none}
+  .flotante{transition:opacity .15s ease}
+  body{padding-bottom:84px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -329,9 +345,16 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
      necesitan ya cargada cuando corren. -->
 <script src="marca.js"></script>
 <!-- Sin Analytics todavía: se activa al llenar `medicion` en la ficha. -->
+
+<!-- El orden importa: track antes que meta-pixel (los dos escuchan en captura y
+     el pixel lee el id que deja track); qr-lib antes que wa-qr; wa-firma antes
+     que wa-qr (los dos escuchan en burbuja y el QR tiene que salir firmado). -->
 <script defer src="nucleo/track.js"></script>
 <script defer src="nucleo/meta-pixel.js"></script>
 <script defer src="nucleo/wa-firma.js"></script>
+<script defer src="nucleo/qr-lib.js"></script>
+<script defer src="nucleo/wa-qr.js"></script>
+<script defer src="nucleo/wa-conversion.js"></script>
 <script defer src="nucleo/estado-asesor.js"></script>
 <script defer src="nucleo/catalogo-vivo.js"></script>
 <script type="application/ld+json">
@@ -414,27 +437,27 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
     <h2 class="sec-title">Versiones y precios</h2>
     <p class="sec-sub">Los precios los trae el CRM en vivo, así que son los de hoy. El bono de financiación no está incluido: te lo cuento por WhatsApp.</p>
     <div class="versiones">
-      <div class="ver-row">
+      <a class="ver-row wa-extra" data-ctx="basalt_version" href="https://wa.me/?text=Hola%20Juan%20Camilo%2C%20quiero%20cotizar%20el%20Citro%C3%ABn%20Basalt%2C%20versi%C3%B3n%20Basalt%20Live%201.3L%205MT.">
         <div>
           <div class="nom">Basalt Live 1.3L 5MT</div>
           <div class="det">2027 · 1.332 cc · 96 CV · manual de 5</div>
         </div>
-        <div class="pr">$66.990.000</div>
-      </div>
-      <div class="ver-row">
+        <div class="pr">$66.990.000<span class="cotiza">Cotizar ›</span></div>
+      </a>
+      <a class="ver-row wa-extra" data-ctx="basalt_version" href="https://wa.me/?text=Hola%20Juan%20Camilo%2C%20quiero%20cotizar%20el%20Citro%C3%ABn%20Basalt%2C%20versi%C3%B3n%20Basalt%20Feel%201.3L%205MT.">
         <div>
           <div class="nom">Basalt Feel 1.3L 5MT</div>
           <div class="det">2027 · 1.332 cc · 96 CV · manual de 5</div>
         </div>
-        <div class="pr">$71.990.000</div>
-      </div>
-      <div class="ver-row">
+        <div class="pr">$71.990.000<span class="cotiza">Cotizar ›</span></div>
+      </a>
+      <a class="ver-row wa-extra" data-ctx="basalt_version" href="https://wa.me/?text=Hola%20Juan%20Camilo%2C%20quiero%20cotizar%20el%20Citro%C3%ABn%20Basalt%2C%20versi%C3%B3n%20Basalt%20Shine%201.0%20CVT.">
         <div>
           <div class="nom">Basalt Shine 1.0 CVT</div>
           <div class="det">2027 · 999 cc turbo · 120 CV · CVT de 7</div>
         </div>
-        <div class="pr">$75.490.000</div>
-      </div>
+        <div class="pr">$75.490.000<span class="cotiza">Cotizar ›</span></div>
+      </a>
     </div>
     <div style="text-align:center;margin-top:24px">
       <a class="wpp-cta " data-ctx="basalt_versiones" href="https://wa.me/?text=Hola%20Juan%20Camilo%2C%20quiero%20saber%20m%C3%A1s%20de%20las%20versiones%20del%20Citro%C3%ABn%20Basalt."><svg class="ico-wa" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg><span class="rotulo">Preguntar por una versión</span></a>
@@ -546,8 +569,8 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
     <div class="pie-links">
       <a href="index.html">Inicio</a>
       <a href="citroen-credito-medellin.html">Crédito</a>
-      <a href="https://wa.me/">WhatsApp</a>
-      <a href="citroen-notas-legales-medellin.html">Notas legales</a>
+      <a href="https://wa.me/?text=Hola%20Juan%20Camilo%2C%20quiero%20informaci%C3%B3n%20de%20un%20Citro%C3%ABn." data-wa data-ctx="pie">WhatsApp</a>
+      <a href="citroen-notas-legales-medellin.html">Privacidad y notas legales</a>
     </div>
   </div>
 </footer>
@@ -564,6 +587,20 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
     var abierto = m.classList.toggle('abierto');
     b.setAttribute('aria-expanded', String(abierto));
   });
+})();
+
+/* La burbuja se aparta mientras hay deslizadores en pantalla: en el simulador
+   de crédito tapaba el final del de plazo, justo donde están los 84 meses. */
+(function () {
+  var f = document.querySelector('.flotante');
+  var r = document.querySelectorAll('input[type=range]');
+  if (!f || !r.length || !window.IntersectionObserver) return;
+  var vistos = new Set();
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target); });
+    f.classList.toggle('oculta', vistos.size > 0);
+  });
+  r.forEach(function (x) { io.observe(x); });
 })();
 
 

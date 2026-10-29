@@ -4,16 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crédito para tu Citroën en Medellín | Simula la cuota</title>
-<meta name="description" content="Simula la cuota de tu Citroën en Medellín: mueve la inicial y los meses y mira el estimado. Desde 0% de inicial y hasta 84 meses.">
+<meta name="description" content="Simula la cuota de tu Citroën en Medellín: mueve la inicial y los meses y mira el estimado. Desde 0% de inicial y hasta 84 meses, sujeto a aprobación.">
 <link rel="canonical" href="https://asesorcitroenmedellin.com/citroen-credito-medellin.html">
 
 <meta property="og:title" content="Crédito para tu Citroën en Medellín | Simula la cuota">
-<meta property="og:description" content="Simula la cuota de tu Citroën en Medellín: mueve la inicial y los meses y mira el estimado. Desde 0% de inicial y hasta 84 meses.">
+<meta property="og:description" content="Simula la cuota de tu Citroën en Medellín: mueve la inicial y los meses y mira el estimado. Desde 0% de inicial y hasta 84 meses, sujeto a aprobación.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asesorcitroenmedellin.com/citroen-credito-medellin.html">
 <meta property="og:site_name" content="Asesor Citroën Medellín">
 <meta property="og:locale" content="es_CO">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -276,6 +277,10 @@ header{position:sticky;top:0;z-index:50;background:var(--vidrio);
 .ver-row .nom{font-weight:700}
 .ver-row .det{font-size:13px;color:var(--suave)}
 .ver-row .pr{font-family:'Bebas Neue',sans-serif;font-size:26px;white-space:nowrap}
+a.ver-row{text-decoration:none;color:inherit;transition:border-color .12s ease,background .12s ease}
+a.ver-row:hover{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 6%,transparent)}
+.ver-row .cotiza{display:block;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;
+  color:var(--wa);text-align:right;letter-spacing:0;margin-top:2px}
 
 /* ── franja, faq, boletín, pie ── */
 .franja{background:var(--fondo)}
@@ -316,11 +321,22 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
 .pie-links a:hover{text-decoration:underline}
 
 /* ── botón flotante en celular ── */
+/* Una burbuja redonda en la esquina, no una barra de lado a lado. La barra
+   tapaba media primera pantalla: en la portada se comía el precio "Híbrido
+   desde" justo debajo del precio grande. Es lo mismo que pasó en Suzuki
+   (burbuja.css, 29-oct-2026), donde la píldora tapaba botones en 23 páginas.
+   El rótulo sigue en el HTML para lectores de pantalla; solo se esconde. */
 .flotante{display:none}
 @media (max-width:1040px){
-  .flotante{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
-    z-index:60;justify-content:center;box-shadow:0 8px 26px rgba(20,24,31,.26)}
-  body{padding-bottom:78px}
+  .flotante{display:grid;place-items:center;position:fixed;right:14px;left:auto;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));width:60px;height:60px;padding:0;
+    border-radius:50%;z-index:60;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .flotante .ico-wa{width:30px;height:30px}
+  .flotante .rotulo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .flotante:hover{transform:none}
+  .flotante.oculta{opacity:0;pointer-events:none}
+  .flotante{transition:opacity .15s ease}
+  body{padding-bottom:84px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -329,9 +345,16 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
      necesitan ya cargada cuando corren. -->
 <script src="marca.js"></script>
 <!-- Sin Analytics todavía: se activa al llenar `medicion` en la ficha. -->
+
+<!-- El orden importa: track antes que meta-pixel (los dos escuchan en captura y
+     el pixel lee el id que deja track); qr-lib antes que wa-qr; wa-firma antes
+     que wa-qr (los dos escuchan en burbuja y el QR tiene que salir firmado). -->
 <script defer src="nucleo/track.js"></script>
 <script defer src="nucleo/meta-pixel.js"></script>
 <script defer src="nucleo/wa-firma.js"></script>
+<script defer src="nucleo/qr-lib.js"></script>
+<script defer src="nucleo/wa-qr.js"></script>
+<script defer src="nucleo/wa-conversion.js"></script>
 <script defer src="nucleo/estado-asesor.js"></script>
 <script defer src="nucleo/catalogo-vivo.js"></script>
 
@@ -456,8 +479,8 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
     <div class="pie-links">
       <a href="index.html">Inicio</a>
       <a href="citroen-credito-medellin.html">Crédito</a>
-      <a href="https://wa.me/">WhatsApp</a>
-      <a href="citroen-notas-legales-medellin.html">Notas legales</a>
+      <a href="https://wa.me/?text=Hola%20Juan%20Camilo%2C%20quiero%20informaci%C3%B3n%20de%20un%20Citro%C3%ABn." data-wa data-ctx="pie">WhatsApp</a>
+      <a href="citroen-notas-legales-medellin.html">Privacidad y notas legales</a>
     </div>
   </div>
 </footer>
@@ -474,6 +497,20 @@ footer{padding-block:34px;border-top:3px solid var(--divisor);background:var(--p
     var abierto = m.classList.toggle('abierto');
     b.setAttribute('aria-expanded', String(abierto));
   });
+})();
+
+/* La burbuja se aparta mientras hay deslizadores en pantalla: en el simulador
+   de crédito tapaba el final del de plazo, justo donde están los 84 meses. */
+(function () {
+  var f = document.querySelector('.flotante');
+  var r = document.querySelectorAll('input[type=range]');
+  if (!f || !r.length || !window.IntersectionObserver) return;
+  var vistos = new Set();
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target); });
+    f.classList.toggle('oculta', vistos.size > 0);
+  });
+  r.forEach(function (x) { io.observe(x); });
 })();
 
 
