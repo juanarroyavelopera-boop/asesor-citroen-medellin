@@ -20,7 +20,7 @@ window.MARCA = {
   "dominio": "asesorcitroenmedellin.com",
   "nombrePublico": "Asesor Citroën Medellín",
   "asesor": "Juan Camilo",
-  "whatsapp": "",
+  "whatsapp": "573104767828",
   "businessId": "e145ec3c-815a-4659-ae69-2796b51e52e2",
   "crm": "https://crm-plataforma-three.vercel.app",
   "medicion": {
