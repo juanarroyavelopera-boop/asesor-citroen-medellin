@@ -1,0 +1,64 @@
+# Le avisa a Bing (y con eso a Copilot y a la búsqueda de ChatGPT) que unas páginas cambiaron.
+# Corre solo cada vez que se publica algo en main: manda las páginas .html que cambiaron
+# en esa publicación, siempre que estén en el sitemap (las privadas, con noindex, no van).
+# Con el botón "Run workflow" (Actions → Avisar a Bing) manda todas las del sitemap.
+# Usa IndexNow con la llave pública que ya está en la raíz de la página (c6cf30d5312029e552676a981119f50f.txt).
+name: Avisar a Bing (IndexNow)
+
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml', 'llms.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Esperar a que Vercel publique
+        run: sleep 120
+
+      - name: Avisar a Bing
+        env:
+          ANTES: ${{ github.event.before }}
+          AHORA: ${{ github.sha }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, urllib.request
+          SITIO = "https://asesorcitroenmedellin.com"
+          LLAVE = "c6cf30d5312029e552676a981119f50f"
+          en_sitemap = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", open("sitemap.xml", encoding="utf-8").read())
+
+          def url(archivo):
+              return SITIO + "/" if archivo == "index.html" else f"{SITIO}/{archivo}"
+
+          antes, ahora = os.environ["ANTES"], os.environ["AHORA"]
+          if os.environ["EVENTO"] == "push" and antes and set(antes) != {"0"}:
+              cambiados = subprocess.run(["git", "diff", "--name-only", antes, ahora],
+                                         capture_output=True, text=True, check=True).stdout.split()
+              urls = [url(a) for a in cambiados if a.endswith(".html") and "/" not in a]
+              urls = [u for u in urls if u in en_sitemap]
+          else:
+              urls = en_sitemap
+
+          if not urls:
+              print("No cambió ninguna página del sitemap; no hay nada que avisar.")
+              raise SystemExit(0)
+
+          cuerpo = json.dumps({"host": "asesorcitroenmedellin.com", "key": LLAVE,
+                               "keyLocation": f"{SITIO}/{LLAVE}.txt", "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=cuerpo,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              print(f"Bing respondió {r.status} para {len(urls)} páginas:")
+          for u in urls:
+              print("  " + u)
+          PY
