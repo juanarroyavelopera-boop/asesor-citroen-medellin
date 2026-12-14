@@ -25,7 +25,7 @@ window.MARCA = {
   "businessId": "e145ec3c-815a-4659-ae69-2796b51e52e2",
   "crm": "https://crm-plataforma-three.vercel.app",
   "medicion": {
-    "ga4": "",
+    "ga4": "G-TJX7RZVPJ9",
     "googleAds": "",
     "conversionLabel": "",
     "metaPixel": "",
