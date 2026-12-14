@@ -6,6 +6,7 @@
    la necesitan ya cargada cuando corren.
      <script src="marca.js"></script>
      <script defer src="nucleo/track.js"></script>
+     <script defer src="nucleo/etiquetas.js"></script>  (después de track)
      <script defer src="nucleo/meta-pixel.js"></script>   (después de track)
      <script defer src="nucleo/wa-firma.js"></script>
      <script defer src="nucleo/qr-lib.js"></script>
@@ -28,7 +29,7 @@ window.MARCA = {
     "googleAds": "",
     "conversionLabel": "",
     "metaPixel": "",
-    "clarity": ""
+    "clarity": "zt1xu1c17n"
   },
   "horario": {
     "desde": 8,
